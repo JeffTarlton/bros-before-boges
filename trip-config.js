@@ -83,6 +83,7 @@ window.BBB = {
         // { date: '2026-12-01', text: 'HQ is booked.' } (A date typed any other way shows the entry first, undated.)
         // (An older config's single announcement: { title, body } still shows when this list is empty or missing.)
         updates: [
+            { date: '2026-12-02', text: 'Add your shirt size so we can order trip shirts. Log in, open Golf profile from the menu (or tap Golf profile on Your checklist), pick S to 3XL and tap Save. Only you and the organizers see it.' },
             { date: '2026-12-02', text: 'New this year: a $150 Cup entry fee per man, added to the trip cost (now about $1,777 plus your flight). Every dollar goes into one pot, and the winning team splits it. With a full 20 that’s $3,000: $300 to every man on the winning side.' },
             { date: '2026-10-26', text: 'Rooms are booked for three nights, thanks to Westin. If you’d like to add a 4th night, let Westin know by Nov 21. We’re capping this year’s group at 20 golfers. Make sure your status is up to date and get your deposit sent to Westin ASAP.' },
             { date: '2026-10-02', text: 'Thursday at Talking Stick is now a practice round: no Cup points. The Cup is three rounds: We-Ko-Pa Cholla Friday morning, Saguaro Friday afternoon, and Camelback Ambiente on Saturday.' },
