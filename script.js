@@ -2450,7 +2450,11 @@ async function loadOwnPlayer(userId) {
         if (rpcMissing(error)) return legacyOwnPlayer(userId);
         throw error; // loadAccount's "couldn't check" path
     }
-    return data ? { id: data.id, name: data.name, status: data.status, ghin: data.ghin, handicap: data.handicap } : null;
+    if (!data) return null;
+    // shirt: his size, null when he hasn't picked one, undefined until shirts_2027.sql adds it to my_player.
+    // ownOk false: a name he picked that waits for the commissioner (no GHIN or shirt size for him yet).
+    const shirt = Object.prototype.hasOwnProperty.call(data, 'shirt_size') ? data.shirt_size || null : undefined;
+    return { id: data.id, name: data.name, status: data.status, ghin: data.ghin, handicap: data.handicap, shirt, ownOk: data.own_ok };
 }
 // Until privacy_2027.sql has run: today's read, plus no GHIN for a held name (payments_me says whose it is)
 async function legacyOwnPlayer(userId) {
@@ -3008,10 +3012,15 @@ function showRsvpDone(rsvp) {
         }
     }
 
-    // Nudge for a GHIN / handicap when they're coming and either is missing
+    // Nudge for a GHIN / handicap / shirt size when they're coming and any is missing
     const rosterLink = document.getElementById('rsvp-roster-link');
     const p = account.player || {};
-    if (rosterLink) rosterLink.hidden = !(rsvp.status !== 'out' && (!realGhin(p.ghin) || p.handicap === null || p.handicap === undefined));
+    if (rosterLink) {
+        const needGolf = !realGhin(p.ghin) || p.handicap === null || p.handicap === undefined;
+        const needShirt = shirtStateFor(account.player) === 'ready' && !p.shirt;
+        rosterLink.hidden = !(rsvp.status !== 'out' && (needGolf || needShirt));
+        rosterLink.textContent = needGolf && needShirt ? 'Finish your golf profile' : needShirt ? 'Add your shirt size' : 'Add your GHIN & handicap';
+    }
 
     showRsvpStep('done');
     const title = document.getElementById('rsvp-done-title');
@@ -3039,9 +3048,48 @@ function fillProfileForm(p) {
     document.getElementById('handicap-plus').checked = hcp !== null && hcp < 0;
     setFieldError('profile-error', '');
     ['ghin-number', 'handicap'].forEach(id => document.getElementById(id).removeAttribute('aria-invalid'));
+    // Shirt size: his size ticked (none when he hasn't picked one, or before shirts_2027.sql)
+    shirtRadios().forEach(r => { r.checked = !!(p && p.shirt) && r.value === p.shirt; });
+    renderShirtField();
     // Venmo: his username when we already have it, else blank (and off) until loadMyVenmo has it
     fillVenmoField(p);
     renderVenmoField();
+}
+
+// ---------------------------------------------------------------------------
+// Shirt size (shirts_2027.sql), in the golf profile: S to 3XL, only he and the organizers see it.
+// my_player brings his size; set_my_shirt_size saves it, on its own, only when it changed.
+// ---------------------------------------------------------------------------
+const SHIRT_HINT = 'So we can order your trip shirt. Only you and the organizers see it.';
+const SHIRT_NOTES = {
+    missing: 'Shirt sizes are being set up.',
+    held: 'Your roster name is waiting for the commissioner’s approval. You can add your shirt size once you’re approved.'
+};
+function shirtRadios() {
+    return [...document.querySelectorAll('#registration-form input[name="shirtSize"]')];
+}
+// 'ready', 'missing' (shirts_2027.sql hasn't run: my_player has no shirt_size), 'held' (a picked name
+// waiting for approval) or 'idle' (no player yet)
+function shirtStateFor(player) {
+    if (!player) return 'idle';
+    if (player.shirt === undefined) return 'missing';
+    return player.ownOk === false ? 'held' : 'ready';
+}
+// On or off, and the hint (or what's up instead). Never touches which size is ticked.
+function renderShirtField() {
+    const state = shirtStateFor(account.player);
+    const form = elements.registrationForm;
+    // (While the whole profile is still loading, setFormLoading keeps every box off)
+    const off = state !== 'ready' || !!(form && form.classList.contains('is-loading'));
+    shirtRadios().forEach(r => { r.disabled = off; });
+    const hint = document.getElementById('shirt-hint');
+    if (!hint) return;
+    const note = SHIRT_NOTES[state] || '';
+    hint.textContent = note || SHIRT_HINT;
+    hint.classList.toggle('is-note', !!note);
+}
+function shirtText(size) {
+    return size ? `Shirt ${size}` : '';
 }
 
 function setProfileLoading(on) {
@@ -3050,8 +3098,9 @@ function setProfileLoading(on) {
     // Cancel stays a way out while it loads
     setFormLoading(form, form, [form.querySelector('.form-row'), document.getElementById('profile-submit')],
         'profile-loading', 'Loading your golf profile…', on, document.getElementById('cancel-btn'));
-    // Unlocking turns every box back on: the Venmo box stays off unless it's ready
+    // Unlocking turns every box back on: the Venmo box and the shirt sizes stay off unless they're ready
     renderVenmoField();
+    renderShirtField();
 }
 
 let profileOpenSeq = 0; // the latest openProfile; an older one that finishes later does nothing
@@ -3172,6 +3221,12 @@ async function handleProfileSubmit(e) {
     const venmoNew = venmoPlayer ? cleanVenmo(venmoInput.value) : '';
     if (venmoNew === null) return fail(VENMO_BAD, venmoInput);
     const venmoChanged = !!venmoPlayer && (venmoNew || null) !== (myVenmo.handle || null);
+    // The shirt size, when the sizes are on: saved (set_my_shirt_size) after the GHIN and handicap,
+    // only when it changed. Off (being set up, waiting for approval): left alone.
+    const shirtPlayer = shirtStateFor(account.player) === 'ready' ? account.player.id : null;
+    const shirtPicked = shirtRadios().find(r => r.checked);
+    const shirtNew = shirtPicked ? shirtPicked.value : null;
+    const shirtChanged = !!shirtPlayer && shirtNew !== (account.player.shirt || null);
 
     btn.disabled = true;
     btn.textContent = 'Saving…';
@@ -3195,6 +3250,15 @@ async function handleProfileSubmit(e) {
             onRoster.ghin = account.player.ghin;
         }
         renderPersonal();
+        // Then the shirt size, still for the player whose sizes they are
+        if (shirtChanged && account.player && account.player.id === shirtPlayer) {
+            const shirtSave = await saveMyShirt(shirtNew, shirtPlayer);
+            if (shirtSave.stop) return;
+            if (shirtSave.message) {
+                fail(shirtSave.message, null);
+                return;
+            }
+        }
         // Then the Venmo username, still for the player whose box it is (stillSignedIn checked the login)
         if (venmoChanged && account.player && account.player.id === venmoPlayer) {
             const venmoSave = await saveMyVenmo(venmoNew || null, venmoPlayer);
@@ -3412,6 +3476,41 @@ async function saveMyVenmo(handle, playerId) {
         if (!(await recheckAccount('profile'))) return { stop: true };
     }
     return { message: `${notVenmo} Check your connection and try again.` };
+}
+
+// The shirt size (shirts_2027.sql), after the GHIN and handicap have saved. {} when it saved, { message }
+// when it didn't (said as is), { stop: true } when the login changed under it (recheckAccount took over).
+async function saveMyShirt(size, playerId) {
+    let res;
+    try {
+        res = await supabaseInstance.rpc('set_my_shirt_size', { p_size: size });
+    } catch (e) {
+        res = { data: null, error: e };
+    }
+    const { data, error } = res || {};
+    const mine = () => account.player && account.player.id === playerId;
+    if (!error) {
+        if (mine()) account.player.shirt = data && data.shirt_size ? String(data.shirt_size) : null;
+        renderDepositParts(); // ticks the checklist's golf profile item
+        return {};
+    }
+    console.error('Shirt size save failed:', error);
+    const notShirt = 'Your GHIN and handicap saved, but your shirt size didn’t.';
+    if (rpcMissing(error)) {
+        if (mine()) account.player.shirt = undefined;
+        renderShirtField();
+        return { message: 'Your GHIN and handicap saved. Shirt sizes are being set up, so your size didn’t save yet.' };
+    }
+    if (isWaitingApproval(error)) {
+        if (mine()) account.player.ownOk = false;
+        renderShirtField();
+        return { message: `${notShirt} ${error.message}` };
+    }
+    if (String(error.code || '') === '22023' && error.message) return { message: `${notShirt} ${error.message}` };
+    if (looksSignedOut(error) || /not linked/i.test(error.message || '')) {
+        if (!(await recheckAccount('profile'))) return { stop: true };
+    }
+    return { message: `${notShirt} Check your connection and try again.` };
 }
 
 // The signed-in player's own trip-cost payments for this trip (my_trip_payments: only ever his own
@@ -3730,12 +3829,22 @@ function checklistModel() {
         : !!DEPOSIT && !!DEPOSIT.payTo && normName(player.name) === normName(DEPOSIT.payTo) && player.status !== 'potential';
     if (DEPOSIT && !isPayee) items.push(depositItem({ md, data, paid, claim, pending }));
 
-    // 3. Golf profile: the handicap (never the GHIN, which a held pick doesn't get)
+    // 3. Golf profile: the handicap (never the GHIN, which a held pick doesn't get) and, once shirts_2027.sql
+    // has run, the shirt size
     const hcp = player.handicap;
-    if (hcp !== null && hcp !== undefined && hcp !== '') {
-        items.push({ key: 'golf', state: 'done', tone: 'done', title: `Handicap ${fmtHcp(hcp)}`, actions: checkButton('link', 'check-golf-btn', 'data-action="profile"', 'Edit', 'Edit your golf profile') });
+    const hasHcp = hcp !== null && hcp !== undefined && hcp !== '';
+    const askShirt = shirtStateFor(player) === 'ready';
+    const needShirt = askShirt && !player.shirt;
+    const golfBtn = (kind, text, aria) => checkButton(kind, 'check-golf-btn', 'data-action="profile"', text, aria);
+    if (hasHcp && !needShirt) {
+        const title = [`Handicap ${fmtHcp(hcp)}`, askShirt ? shirtText(player.shirt) : ''].filter(Boolean).join(' · ');
+        items.push({ key: 'golf', state: 'done', tone: 'done', title, actions: golfBtn('link', 'Edit', 'Edit your golf profile') });
+    } else if (hasHcp) {
+        items.push({ key: 'golf', state: 'todo', tone: 'todo', title: 'Add your shirt size', detail: esc('So we can order your trip shirt.'), actions: golfBtn('line', 'Golf profile') });
     } else {
-        items.push({ key: 'golf', state: 'todo', tone: 'todo', title: 'Add your handicap', detail: esc('So the captains can draft fair teams.'), actions: checkButton('line', 'check-golf-btn', 'data-action="profile"', 'Golf profile') });
+        items.push({ key: 'golf', state: 'todo', tone: 'todo', title: needShirt ? 'Add your handicap and shirt size' : 'Add your handicap',
+            detail: esc(needShirt ? 'So the captains can draft fair teams, and we can order your trip shirt.' : 'So the captains can draft fair teams.'),
+            actions: golfBtn('line', 'Golf profile') });
     }
 
     // 4. Venmo, so the crew can pay him after the trip

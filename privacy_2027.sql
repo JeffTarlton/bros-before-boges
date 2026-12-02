@@ -48,6 +48,8 @@
 --
 -- If players_privacy.sql (the 2026 version) or rsvp_accounts.sql is run again, run this script
 -- again after it. The check at the end says so.
+-- And if this script is run again after shirts_2027.sql, run shirts_2027.sql again after it: this
+-- one rebuilds my_player() without the shirt size and would let signed-in users read the sizes.
 
 -- 0. Checks first. If one fails the script stops here, before changing anything ---------------
 DO $$

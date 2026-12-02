@@ -50,16 +50,18 @@ window.BBB = {
             note: 'April averages ~85°F highs and ~60°F lows. Rain is rare. Sunset around 6:55 PM.'
         },
         cost: {
-            perPerson: 1627,
+            perPerson: 1777,
             approx: true,
             excludes: 'airfare (~$450)',
-            note: 'Estimated per man: golf plus your half of a room at Talking Stick Resort (about $159 a night each, three nights). Plus your flight, about $450 round trip on American’s nonstop from Lubbock. Prices can still change.',
+            note: 'Estimated per man: golf, your half of a room at Talking Stick Resort (about $159 a night each, three nights) and the $150 Cup entry fee, which all goes to the winning team. Plus your flight, about $450 round trip on American’s nonstop from Lubbock. Prices can still change.',
             // Add line items when they're known, e.g. { label: 'Golf', amount: 850 }
             breakdown: [
                 { label: 'Talking Stick · Thu practice', amount: 250 },
                 { label: 'We-Ko-Pa · 36 holes Fri', amount: 650 },
                 { label: 'Camelback Ambiente · Sat', amount: 250 },
-                { label: 'Talking Stick Resort · 3 nights, 2 to a room', amount: 477 }
+                { label: 'Talking Stick Resort · 3 nights, 2 to a room', amount: 477 },
+                // Everyone's entry fee goes in one pot; the winning Cup team splits it (rules.html#pot)
+                { label: 'Cup entry fee · the winning team takes the pot', amount: 150 }
             ],
             // How to pay, once there's something to pay; leave out any part. The public cost line reads
             // "Deposit $500 due Nov 30 · Venmo · Log in to pay". Never put a Venmo @username in how or note
@@ -81,6 +83,7 @@ window.BBB = {
         // { date: '2026-12-01', text: 'HQ is booked.' } (A date typed any other way shows the entry first, undated.)
         // (An older config's single announcement: { title, body } still shows when this list is empty or missing.)
         updates: [
+            { date: '2026-12-02', text: 'New this year: a $150 Cup entry fee per man, added to the trip cost (now about $1,777 plus your flight). Every dollar goes into one pot, and the winning team splits it. With a full 20 that’s $3,000: $300 to every man on the winning side.' },
             { date: '2026-10-26', text: 'Rooms are booked for three nights, thanks to Westin. If you’d like to add a 4th night, let Westin know by Nov 21. We’re capping this year’s group at 20 golfers. Make sure your status is up to date and get your deposit sent to Westin ASAP.' },
             { date: '2026-10-02', text: 'Thursday at Talking Stick is now a practice round: no Cup points. The Cup is three rounds: We-Ko-Pa Cholla Friday morning, Saguaro Friday afternoon, and Camelback Ambiente on Saturday.' },
             { date: '2026-10-02', text: 'Deposit is $500 a man, due Dec 1, by Venmo to Westin. Log in and pay it from Your checklist on the homepage: one tap opens Venmo with the amount filled in. Golf runs about $1,150: the Talking Stick practice round $250, We-Ko-Pa’s 36 holes $650, Camelback Ambiente $250. Prices can still change.' },
@@ -496,6 +499,7 @@ window.BBB = {
         points: [
             'Two teams, drafted by the captains',
             'Cup points on the line Friday and Saturday (Thursday is a practice round)',
+            '$150 a man in the pot, and the winning team splits it',
             'Formats and stakes posted on the Rules page before we tee off'
         ],
         liveNote: 'The official Cup total, updated by the commissioner after every session.'

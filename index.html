@@ -41,7 +41,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=2027.13">
-    <link rel="stylesheet" href="home.css?v=2027.18">
+    <link rel="stylesheet" href="home.css?v=2027.19">
     <link rel="icon" type="image/svg+xml" href="bbb-logo.svg">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -544,7 +544,7 @@
             </button>
             <p class="eyebrow">2027 · Scottsdale</p>
             <h2 id="registration-title" tabindex="-1" style="margin-bottom: 14px;">Your golf <em>profile</em></h2>
-            <p class="modal-lede" id="profile-lede">The captains use your GHIN and handicap to draft fair teams. Both show on the crew list.</p>
+            <p class="modal-lede" id="profile-lede">The captains use your GHIN and handicap to draft fair teams. Both show on the crew list. Your shirt size is just for the organizers.</p>
             <p class="rsvp-who" id="profile-who">Updating <b id="profile-name"></b></p>
             <form id="registration-form" class="registration-form" novalidate>
                 <div class="form-row">
@@ -565,6 +565,21 @@
                         </label>
                         <p class="field-hint" id="handicap-hint">No official handicap? Give your best guess; the captains can adjust.</p>
                     </div>
+                    <!-- Shirt size (shirts_2027.sql): saved on its own, with set_my_shirt_size, only when it changed.
+                         script.js ticks his size from my_player and turns the sizes on; until that SQL has run they
+                         stay off and the hint says "Shirt sizes are being set up." -->
+                    <fieldset class="form-group shirt-group" id="shirt-group" aria-describedby="shirt-hint">
+                        <legend>Shirt size</legend>
+                        <div class="shirt-sizes">
+                            <label class="shirt-size"><input type="radio" name="shirtSize" value="S" disabled><span>S</span></label>
+                            <label class="shirt-size"><input type="radio" name="shirtSize" value="M" disabled><span>M</span></label>
+                            <label class="shirt-size"><input type="radio" name="shirtSize" value="L" disabled><span>L</span></label>
+                            <label class="shirt-size"><input type="radio" name="shirtSize" value="XL" disabled><span>XL</span></label>
+                            <label class="shirt-size"><input type="radio" name="shirtSize" value="2XL" disabled><span>2XL</span></label>
+                            <label class="shirt-size"><input type="radio" name="shirtSize" value="3XL" disabled><span>3XL</span></label>
+                        </div>
+                        <p class="field-hint" id="shirt-hint">So we can order your trip shirt. Only you and the organizers see it.</p>
+                    </fieldset>
                     <!-- Venmo (payments_2027.sql): saved on its own, with set_my_venmo. script.js fills it from the
                          player's own player_venmo row and turns it on; until that SQL has run it stays off and the
                          hint says "Venmo is being set up." "Check it" shows once the username looks right. -->
@@ -604,10 +619,10 @@
         </div>
     </div>
 
-    <script src="trip-config.js?v=2027.20"></script>
+    <script src="trip-config.js?v=2027.21"></script>
     <script src="push.js?v=2027.19"></script>
     <script src="bell.js?v=2027.2"></script>
-    <script src="help.js?v=2027.4"></script>
+    <script src="help.js?v=2027.5"></script>
     <script src="assets/photo-sizes.js?v=2027.3"></script>
     <script>
         // Pick the trip's phase (before / during / after, by the date in Arizona) now rather than after
@@ -640,7 +655,7 @@
         })();
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <script src="script.js?v=2027.26"></script>
+    <script src="script.js?v=2027.27"></script>
 </body>
 
 </html>

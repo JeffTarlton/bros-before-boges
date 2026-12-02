@@ -325,6 +325,9 @@
         }
 
         .edit-input::placeholder { color: rgba(255, 255, 255, 0.45); }
+        /* The roster's Shirt size picker: a dark native list, so the sizes don't show white on white */
+        select.edit-input { color-scheme: dark; cursor: pointer; }
+        select.edit-input option { background: #1b1b1f; color: #fff; }
         .edit-input:hover:not(:focus) { border-color: rgba(255, 255, 255, 0.3); }
 
         .edit-input:focus {
@@ -629,6 +632,7 @@
             #tab-roster .admin-table td[data-label="Email"] { min-width: 150px; }
             #tab-roster .admin-table td[data-label="GHIN"] { min-width: 100px; }
             #tab-roster .admin-table td[data-label="Handicap"] { width: 90px; }
+            #tab-roster .admin-table td[data-label="Shirt"] { width: 84px; }
             /* One line, never split at a hyphen; a very long one ends in "…" (the full one is in the button's
                title and its screen-reader text) so it can't squeeze the Name column */
             #tab-roster .venmo-handle {
@@ -1105,7 +1109,8 @@
             #tab-roster .admin-table td[data-label="Name"],
             #tab-roster .admin-table td[data-label="Email"],
             #tab-roster .admin-table td[data-label="GHIN"],
-            #tab-roster .admin-table td[data-label="Handicap"] {
+            #tab-roster .admin-table td[data-label="Handicap"],
+            #tab-roster .admin-table td[data-label="Shirt"] {
                 flex-direction: column;
                 align-items: stretch;
                 gap: 6px;
@@ -1607,6 +1612,7 @@
                                     <th>Email</th>
                                     <th>GHIN</th>
                                     <th>Handicap</th>
+                                    <th>Shirt</th>
                                     <th>Venmo</th>
                                     <th>Status</th>
                                     <th>Actions</th>
@@ -2073,12 +2079,12 @@
 
     <!-- Supabase JS Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <script src="trip-config.js?v=2027.20"></script>
+    <script src="trip-config.js?v=2027.21"></script>
     <script src="push.js?v=2027.19"></script>
     <script src="bell.js?v=2027.2"></script>
-    <script src="help.js?v=2027.4"></script>
+    <script src="help.js?v=2027.5"></script>
     <script src="scoring.js?v=2027.12"></script>
-    <script src="admin.js?v=2027.26"></script>
+    <script src="admin.js?v=2027.27"></script>
 </body>
 
 </html>

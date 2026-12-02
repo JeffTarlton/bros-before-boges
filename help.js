@@ -108,7 +108,7 @@
             a: `<p>It’s home base for the trip. With one player account you can:</p>
                 <ul>
                 <li><strong>RSVP</strong> and see who else is in (<a href="/index.html#attendees">The Crew</a>).</li>
-                <li>Work through <strong>Your checklist</strong>: deposit, handicap, Venmo and notifications.</li>
+                <li>Work through <strong>Your checklist</strong>: deposit, handicap and shirt size, Venmo and notifications.</li>
                 <li>Check the <a href="/index.html#schedule">schedule</a>, tee times and <a href="/index.html#courses">courses</a>.</li>
                 <li>Make side bets with the crew in <a href="/bookie.html">The Bookie</a>, then settle up on Venmo.</li>
                 <li><a href="/round_tracker.html#setup">Keep score</a> for your group on the course, and follow <a href="/round_tracker.html#board">Live scores</a>.</li>
@@ -123,7 +123,7 @@
                 <li><strong>Create your player account.</strong> Tap <span class="ui">RSVP</span> on the homepage (or open the invite link), then <span class="ui">Create my account</span>. Pick your name from the roster list, or <span class="ui">I’m new: add me to the roster</span> if it isn’t there.</li>
                 <li><strong>Confirm your email.</strong> Open “Confirm your email” from Bros before Boges and tap the link. It logs you in and takes you to your RSVP. Not there? Check spam.</li>
                 <li><strong>RSVP.</strong> Pick <span class="ui">I’m in</span>, <span class="ui">Probably</span> or <span class="ui">Can’t make it</span> and tap <span class="ui">Send my RSVP</span>.</li>
-                <li><strong>Work through Your checklist</strong> on the homepage: deposit, handicap, Venmo and notifications.</li>
+                <li><strong>Work through Your checklist</strong> on the homepage: deposit, handicap and shirt size, Venmo and notifications.</li>
                 <li><strong>Put the site on your home screen</strong> so it opens like an app. <a data-topic="home-screen">Here’s how.</a></li>
                 </ol>
                 <p class="tip">New to the roster? The commissioner confirms new players. You can RSVP right away; betting, Messages and the deposit open once you’re approved.</p>`
@@ -296,7 +296,7 @@
                 <ul>
                 <li><strong>RSVP</strong></li>
                 <li><strong>Deposit</strong>: pay it on Venmo in a tap</li>
-                <li><strong>Handicap</strong> (and GHIN) in your golf profile</li>
+                <li><strong>Handicap and shirt size</strong> (and GHIN) in your golf profile</li>
                 <li><strong>Venmo</strong> username, so the crew can pay you after the trip</li>
                 <li><strong>Notifications</strong> on this phone</li>
                 </ul>
@@ -337,18 +337,19 @@
         {
             id: 'trip-cost', s: 'checklist', k: 'cost price money breakdown how much total',
             q: 'What does the trip cost?',
-            a: `<p>The cost card in The Trip section on the homepage shows the estimate per man: golf plus your half of a room, line by line. Flights are extra. Prices can still change; any news shows under <strong>Trip updates</strong>.</p>
+            a: `<p>The cost card in The Trip section on the homepage shows the estimate per man, line by line: golf, your half of a room, and the $150 Cup entry fee, which all goes to <a data-topic="pot">the winning team</a>. Flights are extra. Prices can still change; any news shows under <strong>Trip updates</strong>.</p>
                 <p>Once the organizers record payments from you, your total so far shows under the cost card.</p>`
         },
         {
-            id: 'golf-profile', s: 'checklist', k: 'handicap ghin golf profile edit index',
-            q: 'How do I add or change my handicap and GHIN?',
+            id: 'golf-profile', s: 'checklist', k: 'handicap ghin golf profile edit index shirt size',
+            q: 'How do I add or change my handicap, GHIN or shirt size?',
             a: `<p>Open <span class="ui">Golf profile</span> from the menu (or <span class="ui">Edit</span> on Your checklist).</p>
                 <ul>
                 <li><strong>GHIN number</strong> (optional): 5 to 12 digits, from your GHIN app or club card.</li>
                 <li><strong>Handicap</strong>: like 9.4. No official handicap? Give your best guess; the captains can adjust.</li>
+                <li><strong>Shirt size</strong>: tap yours, S to 3XL, so we can order your trip shirt.</li>
                 </ul>
-                <p>Tap <span class="ui">Save</span>. The captains use these to draft fair teams, and both show on the crew list.</p>`
+                <p>Tap <span class="ui">Save</span>. The captains use your GHIN and handicap to draft fair teams, and both show on the crew list. Your shirt size only goes to the organizers.</p>`
         },
         {
             id: 'plus-handicap', s: 'checklist', k: 'plus handicap scratch +',
@@ -750,7 +751,13 @@
         {
             id: 'win-cup', s: 'rules', k: 'cup win points tie playoff putting how many',
             q: 'How many points win the Cup, and what if it’s tied?',
-            a: `<p>The rules page’s <a href="/rules.html#singles">Path to the Cup</a> adds up the points on offer and how many it takes to win. If the teams are tied after the last Cup round, a <a href="/rules.html#playoff">team putting contest</a> decides it, then sudden death.</p>`
+            a: `<p>The rules page’s <a href="/rules.html#singles">Path to the Cup</a> adds up the points on offer and how many it takes to win. If the teams are tied after the last Cup round, a <a href="/rules.html#playoff">team putting contest</a> decides it, then sudden death.</p>
+                <p>The winning team also takes <a data-topic="pot">the pot</a>.</p>`
+        },
+        {
+            id: 'pot', s: 'rules', k: 'entry fee pot prize payout winnings money 150 stakes purse',
+            q: 'What’s the $150 entry fee for?',
+            a: `<p>Everyone puts in <strong>$150</strong>, as part of the trip cost. It all goes into one pot, and the team that wins the Cup splits it evenly. With a full 20, that’s $3,000: $300 to every man on the winning side. A tied Cup goes to <a href="/rules.html#playoff">the playoff</a> first, so there’s always a winner. It’s on <a href="/rules.html#pot">the rules page</a> too.</p>`
         },
 
         // ---- Messages
@@ -849,7 +856,7 @@
             a: `<ul>
                 <li><strong>Anyone with the link</strong>: names, GHIN numbers and handicaps, teams, the head count, schedule and tee times, and scores.</li>
                 <li><strong>Approved players who are logged in</strong>: bets, results and trash talk, Venmo usernames, Paid marks and the photo album link.</li>
-                <li><strong>Only you and the organizers</strong>: your email, your RSVP note and your payments.</li>
+                <li><strong>Only you and the organizers</strong>: your email, your RSVP note, your shirt size and your payments.</li>
                 <li><strong>Only you and the other player</strong>: your messages.</li>
                 </ul>
                 <p>The full details are on the <a href="/privacy.html">privacy page</a>.</p>`
@@ -857,7 +864,7 @@
         {
             id: 'privacy-change', s: 'privacy', k: 'delete account remove data change info',
             q: 'How do I change or delete my information?',
-            a: `<p>Change your GHIN, handicap and Venmo in <span class="ui">Golf profile</span>, and unsend any message you sent. For anything else, or to delete your account, email <a href="mailto:{inbox}">{inbox}</a>.</p>`
+            a: `<p>Change your GHIN, handicap, shirt size and Venmo in <span class="ui">Golf profile</span>, and unsend any message you sent. For anything else, or to delete your account, email <a href="mailto:{inbox}">{inbox}</a>.</p>`
         },
 
         // ---- Something's not working
@@ -898,7 +905,7 @@
             q: 'What’s in Admin?',
             a: `<p>Admin is for the organizers, with the same login as everything else. Logged in as an organizer, the homepage menu shows an <strong>Admin</strong> link (or go to /admin).</p>
                 <ul>
-                <li><strong>Roster</strong>: players, handicaps, teams and Venmo.</li>
+                <li><strong>Roster</strong>: players, handicaps, shirt sizes, teams and Venmo.</li>
                 <li><strong>RSVPs</strong>: every answer and note, approvals, deposits to confirm, payments, the invite link and a CSV.</li>
                 <li><strong>Draft</strong> and <strong>Matchups</strong>: the teams, and each round’s matches with their group and tee time.</li>
                 <li><strong>Cup total</strong> and <strong>Scores</strong>: the official Cup points and each player’s scores.</li>
@@ -954,7 +961,7 @@
         'tracker#board': ['live-where', 'live-read', 'match-card', 'live-table', 'official-cup', 'trip-wrap', 'formats', 'photos', 'offline-open'],
         'tracker#match': ['match-card', 'live-read', 'tracker-marks', 'official-cup', 'formats'],
         messages: ['messages-how', 'messages-unsend', 'messages-limits', 'messages-locked', 'messages-private', 'notifications-on'],
-        rules: ['handicap-strokes', 'house-rules', 'gimme', 'formats', 'win-cup', 'teams'],
+        rules: ['handicap-strokes', 'house-rules', 'gimme', 'formats', 'win-cup', 'pot', 'teams'],
         privacy: ['privacy-who', 'privacy-change', 'messages-private', 'notifications-off'],
         admin: ['admin-what', 'admin-approve', 'admin-deposits', 'admin-tee-times', 'admin-scores', 'admin-album', 'not-admin'],
         lost: ['find-things', 'short-links', 'page-trouble', 'contact']

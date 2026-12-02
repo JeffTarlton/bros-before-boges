@@ -3432,6 +3432,60 @@ a.today-slot .slot-what { text-decoration: underline; text-decoration-color: rgb
    Payments (payments_2027.sql): the player's Venmo username in the golf profile, and his own
    trip-cost payments on the cost card
    -------------------------------------------------------------------------- */
+/* Shirt size (shirts_2027.sql): under GHIN and handicap, full width, one row of sizes to tap */
+#registration-form .shirt-group {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0;
+    border: none;
+}
+#registration-form .shirt-group legend {
+    padding: 0;
+    margin-bottom: 10px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+.shirt-sizes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+#registration-form .shirt-size {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    margin: 0;
+    border-radius: 12px;
+    border: 1.5px solid var(--line-strong);
+    background: rgba(14, 11, 9, 0.4);
+    color: var(--ink);
+    font: 700 0.95rem var(--sans);
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+/* The radio itself is hidden; the whole tile is the target (style.css sizes every form input) */
+#registration-form .shirt-size input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    pointer-events: none;
+}
+#registration-form .shirt-size:hover { border-color: var(--gold); }
+#registration-form .shirt-size:has(input:checked) { border-color: var(--gold); background: var(--gold); color: #140e0a; }
+#registration-form .shirt-size:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* Off: being set up, or waiting for approval (the hint says which) */
+#registration-form:not(.is-loading) .shirt-size:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+#registration-form .shirt-size:has(input:disabled):hover { border-color: var(--line-strong); }
+@media (max-width: 640px) {
+    .shirt-sizes { gap: 6px; }
+    #registration-form .shirt-size { min-height: 44px; }
+}
+
 /* Venmo: under GHIN and handicap, full width, with a quiet rule above it (it saves on its own) */
 #registration-form .venmo-group {
     grid-column: 1 / -1;

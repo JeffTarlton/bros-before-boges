@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=2027.13">
-    <link rel="stylesheet" href="home.css?v=2027.16">
+    <link rel="stylesheet" href="home.css?v=2027.19">
     <link rel="icon" type="image/svg+xml" href="bbb-logo.svg">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -28,6 +28,8 @@
         .house-list li::marker { color: var(--copper); }
         @media (min-width: 820px) {
             .universal-grid { grid-template-columns: 1.12fr 1fr; }
+            /* The pot runs the full width under the two */
+            .universal-grid #pot { grid-column: 1 / -1; }
         }
         @media (max-width: 380px) {
             .universal .callout { padding: 20px 18px; }
@@ -131,6 +133,11 @@
                         <p>Any ball <strong>within the leather</strong> of your putter is a gimme: add one stroke to your score, no putt required.</p>
                         <p style="margin-top: 10px;"><strong class="warn">Warning:</strong> if you decide to putt it anyway and miss, <strong class="warn">that stroke counts</strong> and the gimme is gone. Take the gimme or putt it. You can’t do both.</p>
                     </div>
+
+                    <div class="callout" id="pot">
+                        <h3>The pot</h3>
+                        <p>Everyone puts in a <strong>$150 entry fee</strong>, as part of the trip cost. The team that wins the Cup takes the whole pot and splits it evenly. With a full 20, that’s <strong>$3,000</strong>: <strong>$300 to every man on the winning side</strong>.</p>
+                    </div>
                 </div>
             </div>
 
@@ -230,7 +237,7 @@
                                     <div class="win">13 wins the Cup</div>
                                 </div>
                             </div>
-                            <p class="cf-rule">More than half the points wins. A tie goes to <a href="#playoff">the playoff</a>.</p>
+                            <p class="cf-rule">More than half the points wins the Cup and <a href="#pot">the pot</a>. A tie goes to <a href="#playoff">the playoff</a>.</p>
                         </div>
                     </div>
                 </details>
@@ -364,7 +371,7 @@
             });
         })();
     </script>
-    <script src="trip-config.js?v=2027.20"></script>
-    <script src="help.js?v=2027.4"></script>
+    <script src="trip-config.js?v=2027.21"></script>
+    <script src="help.js?v=2027.5"></script>
 </body>
 </html>

@@ -871,14 +871,36 @@ function toggleRow(btn) {
     btn.setAttribute('aria-expanded', String(open));
 }
 
-// "HCP 10 · GHIN 1234567", flagged when this page has unsaved edits to him
+// "HCP 10 · GHIN 1234567 · Shirt L", flagged when this page has unsaved edits to him
 function rosterMetaHtml(p) {
     const h = p.handicap;
     const hcp = h === null || h === undefined || h === '' || isNaN(h) ? '—' : Number(h) < 0 ? `+${Math.abs(Number(h))}` : String(h);
     const ghin = String(p.ghin || '').trim() || '—';
+    const shirt = shirtsReady() ? ` · Shirt ${escHtml(p.shirt_size || '—')}` : '';
     const orig = p.id ? originalPlayers.find(o => o.id === p.id) : null;
-    const edited = !orig || ['name', 'email', 'ghin', 'handicap'].some(f => String(orig[f] ?? '') !== String(p[f] ?? ''));
-    return `HCP ${escHtml(hcp)} · GHIN ${escHtml(ghin)}${edited ? ' <span class="row-flag">Edited</span>' : ''}`;
+    const edited = !orig || ['name', 'email', 'ghin', 'handicap', 'shirt_size'].some(f => String(orig[f] ?? '') !== String(p[f] ?? ''));
+    return `HCP ${escHtml(hcp)} · GHIN ${escHtml(ghin)}${shirt}${edited ? ' <span class="row-flag">Edited</span>' : ''}`;
+}
+
+// Shirt sizes (shirts_2027.sql). admin_players returns every column, so once that SQL has run every
+// roster row has shirt_size (null when he hasn't given one); until then the Shirt column says it's
+// being set up, and the size is never sent with a roster save.
+const SHIRT_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+const SHIRT_SETUP_TEXT = 'Shirt sizes are being set up: run shirts_2027.sql in Supabase.';
+function shirtsReady() {
+    const has = p => !!(p && p.id) && Object.prototype.hasOwnProperty.call(p, 'shirt_size');
+    return players.some(has) || rsvpRoster.some(has);
+}
+function shirtCellHtml(p, who) {
+    if (!supabaseInstance) return '<span class="rsvp-muted">—</span>';
+    if (!shirtsReady()) return `<span class="rsvp-muted" title="${escHtml(SHIRT_SETUP_TEXT)}">Being set up</span>`;
+    const cur = p.shirt_size || '';
+    // (A size from before the list changed still shows, so a save doesn't quietly drop it)
+    const sizes = cur && !SHIRT_SIZES.includes(cur) ? SHIRT_SIZES.concat(cur) : SHIRT_SIZES;
+    return `<select class="edit-input shirt-select" data-field="shirt_size" aria-label="${who} shirt size">`
+        + `<option value=""${cur ? '' : ' selected'}>—</option>`
+        + sizes.map(size => `<option value="${escHtml(size)}"${cur === size ? ' selected' : ''}>${escHtml(size)}</option>`).join('')
+        + '</select>';
 }
 
 function renderRosterTable() {
@@ -886,14 +908,14 @@ function renderRosterTable() {
 
     const problem = loadProblem(['roster']);
     if (problem) {
-        elements.rosterTbody.innerHTML = `<tr><td colspan="7" class="load-cell">${loadProblemHtml(problem)}</td></tr>`;
+        elements.rosterTbody.innerHTML = `<tr><td colspan="8" class="load-cell">${loadProblemHtml(problem)}</td></tr>`;
         return;
     }
 
     const confirmedPlayers = players.filter(p => p.status !== 'potential');
 
     if (confirmedPlayers.length === 0) {
-        elements.rosterTbody.innerHTML = `<tr><td colspan="7" class="load-cell" style="text-align: center; color: rgba(255,255,255,0.3); padding: 50px;">No confirmed players found.</td></tr>`;
+        elements.rosterTbody.innerHTML = `<tr><td colspan="8" class="load-cell" style="text-align: center; color: rgba(255,255,255,0.3); padding: 50px;">No confirmed players found.</td></tr>`;
         return;
     }
 
@@ -911,6 +933,7 @@ function renderRosterTable() {
             <td data-label="Email"><input type="email" class="edit-input" data-field="email" value="${escHtml(player.email || '')}" placeholder="Email" aria-label="${who} email"></td>
             <td data-label="GHIN"><input type="text" class="edit-input" data-field="ghin" value="${escHtml(player.ghin || '')}" placeholder="GHIN" aria-label="${who} GHIN"></td>
             <td data-label="Handicap"><input type="number" step="0.1" class="edit-input" data-field="handicap" value="${escHtml(player.handicap !== null ? player.handicap : 0)}" placeholder="HCP" aria-label="${who} handicap"></td>
+            <td data-label="Shirt">${shirtCellHtml(player, who)}</td>
             <td data-label="Venmo" data-venmo-cell>${venmoCellHtml(player)}</td>
             <td data-label="Status"><span class="status-badge status-confirmed">${escHtml(player.status || 'confirmed')}</span></td>
             <td data-label="Actions">
@@ -928,6 +951,8 @@ function renderRosterTable() {
 function updatePlayerData(index, field, value) {
     if (field === 'handicap') {
         players[index][field] = value === '' ? null : parseFloat(value);
+    } else if (field === 'shirt_size') {
+        players[index][field] = value || null;
     } else {
         players[index][field] = value;
     }
@@ -1483,7 +1508,8 @@ function discardChanges() {
     }
 }
 
-const ADMIN_PLAYER_FIELDS = ['name', 'email', 'ghin', 'handicap', 'team_id', 'status'];
+// (shirt_size is only on rows loaded after shirts_2027.sql has run; a field a row doesn't have is never sent)
+const ADMIN_PLAYER_FIELDS = ['name', 'email', 'ghin', 'handicap', 'shirt_size', 'team_id', 'status'];
 
 // Returns a confirm message when players about to be deleted have Bookie bets, else ''.
 async function bookieHistoryWarning(playerIds) {
@@ -2857,6 +2883,7 @@ function renderRsvpAdmin() {
             paidPillHtml(pill),
             claimsPillHtml(pill),
             depositPillHtml(pill, entries),
+            shirtsPillHtml(pill, entries),
             rsvpDuePillHtml()
         ].filter(Boolean).join('');
     }
@@ -3008,7 +3035,7 @@ function csvCell(value) {
 
 function exportRsvpCsv() {
     if (rsvpLoadError) return window.showToast(escHtml(rsvpLoadError), 'error');
-    const header = ['Name', 'Answer', 'Spot', 'Answered at', 'Sunday round', 'Note', 'Email', 'GHIN', 'Handicap (plus = negative)', 'Roster status', 'Has account', 'Times answered'];
+    const header = ['Name', 'Answer', 'Spot', 'Answered at', 'Sunday round', 'Note', 'Email', 'GHIN', 'Handicap (plus = negative)', 'Shirt size', 'Roster status', 'Has account', 'Times answered'];
     // What each player has paid toward the trip, once trip payments are set up (a number, in dollars)
     const withPaid = payData.trip.state === 'ok';
     if (withPaid) header.push(`Paid toward trip (${paymentsYear()})`);
@@ -3037,6 +3064,7 @@ function exportRsvpCsv() {
             p.email || '',
             p.ghin || '',
             p.handicap === null || p.handicap === undefined || p.handicap === '' ? '' : Number(p.handicap),
+            p.shirt_size || '',
             e.player ? (p.status || 'confirmed') : 'not on roster',
             p.user_id ? 'Yes' : 'No',
             answerCount(e),
@@ -3827,6 +3855,24 @@ function depositPillHtml(pill, entries) {
     const paid = inList.filter(e => paidCentsOf(e.player.id) >= dep).length;
     // (a space after the count: "1/3 Deposit paid" reads as two words)
     return pill(' Deposit paid', `${paid}/${inList.length}`, 'of those in').replace('class="rsvp-pill"', 'class="rsvp-pill rsvp-pill-deposit"');
+}
+
+// "Shirt sizes 12/18 (of those in: 3 M, 6 L, 3 XL)": of the roster players who said In, how many gave
+// a size, and how many of each (the order list). Nothing until shirts_2027.sql has run.
+function shirtsPillHtml(pill, entries) {
+    if (!supabaseInstance || !shirtsReady()) return '';
+    const inList = (entries || rsvpEntries()).filter(e => e.answer === 'in' && e.player);
+    if (!inList.length) return '';
+    const counts = new Map();
+    inList.forEach(e => {
+        const size = e.player.shirt_size;
+        if (size) counts.set(size, (counts.get(size) || 0) + 1);
+    });
+    const given = [...counts.values()].reduce((a, b) => a + b, 0);
+    const rank = size => (SHIRT_SIZES.indexOf(size) + 1) || 99;
+    const sizes = [...counts.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([size, n]) => `${n} ${escHtml(size)}`).join(', ');
+    // (a space after the count, as on Deposit paid)
+    return pill(' Shirt sizes', `${given}/${inList.length}`, sizes ? `of those in: ${sizes}` : 'of those in').replace('class="rsvp-pill"', 'class="rsvp-pill rsvp-pill-shirts"');
 }
 
 // The Confirm sheet: what came in, and whether it's already in Paid (then it just closes the claim)
