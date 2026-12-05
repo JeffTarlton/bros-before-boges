@@ -461,6 +461,10 @@
             color: #fff;
         }
 
+        /* Locked in: In, approved, a spot, deposit paid */
+        .rsvp-pill-locked { border-color: rgba(16, 185, 129, 0.45); }
+        .rsvp-pill-locked b { color: var(--admin-accent); }
+
         .rsvp-filters {
             display: flex;
             flex-wrap: wrap;
@@ -1659,6 +1663,8 @@
                     <div class="rsvp-filters" id="rsvp-filters" role="toolbar" aria-label="Filter RSVPs">
                         <button type="button" data-rsvp-filter="all" aria-pressed="true">Everyone</button>
                         <button type="button" data-rsvp-filter="in" aria-pressed="false">In</button>
+                        <!-- In, approved, holding a spot, deposit in Paid: shown once the trip payments are read -->
+                        <button type="button" data-rsvp-filter="locked" aria-pressed="false" hidden>Locked in</button>
                         <button type="button" data-rsvp-filter="waitlist" aria-pressed="false" hidden>Waitlist</button>
                         <button type="button" data-rsvp-filter="maybe" aria-pressed="false">Probably</button>
                         <button type="button" data-rsvp-filter="out" aria-pressed="false">Out</button>
@@ -2082,9 +2088,9 @@
     <script src="trip-config.js?v=2027.22"></script>
     <script src="push.js?v=2027.19"></script>
     <script src="bell.js?v=2027.2"></script>
-    <script src="help.js?v=2027.5"></script>
+    <script src="help.js?v=2027.6"></script>
     <script src="scoring.js?v=2027.12"></script>
-    <script src="admin.js?v=2027.27"></script>
+    <script src="admin.js?v=2027.28"></script>
 </body>
 
 </html>

@@ -906,11 +906,22 @@
             a: `<p>Admin is for the organizers, with the same login as everything else. Logged in as an organizer, the homepage menu shows an <strong>Admin</strong> link (or go to /admin).</p>
                 <ul>
                 <li><strong>Roster</strong>: players, handicaps, shirt sizes, teams and Venmo.</li>
-                <li><strong>RSVPs</strong>: every answer and note, approvals, deposits to confirm, payments, the invite link and a CSV.</li>
+                <li><strong>RSVPs</strong>: every answer and note, who’s locked in, approvals, deposits to confirm, payments, the invite link and a CSV.</li>
                 <li><strong>Draft</strong> and <strong>Matchups</strong>: the teams, and each round’s matches with their group and tee time.</li>
                 <li><strong>Cup total</strong> and <strong>Scores</strong>: the official Cup points and each player’s scores.</li>
                 <li><strong>New sign-ups</strong>, <strong>Photos</strong>, <strong>Tee times</strong> and <strong>Announce</strong>.</li>
                 </ul>`
+        },
+        {
+            id: 'admin-locked-in', s: 'admin', k: 'locked in for sure confirmed who is coming head count paid deposit spot',
+            q: 'How do I see who’s in for sure?',
+            a: `<p>On the <strong>RSVPs</strong> tab, tap <span class="ui">Locked in</span>. It lists everyone who:</p>
+                <ul>
+                <li>said <strong>I’m in</strong> and is approved (not a new sign-up),</li>
+                <li>holds one of the {spots} spots (not the waitlist),</li>
+                <li>and has the {deposit} deposit recorded in <strong>Paid</strong>.</li>
+                </ul>
+                <p>The <strong>Locked in</strong> count at the top says how many. A deposit someone says he sent doesn’t count until you confirm it under <strong>Deposits to confirm</strong>. The CSV has a Locked in column too.</p>`
         },
         {
             id: 'admin-approve', s: 'admin', k: 'approve new player sign-up confirm claimed name check login',
@@ -963,7 +974,7 @@
         messages: ['messages-how', 'messages-unsend', 'messages-limits', 'messages-locked', 'messages-private', 'notifications-on'],
         rules: ['handicap-strokes', 'house-rules', 'gimme', 'formats', 'win-cup', 'pot', 'teams'],
         privacy: ['privacy-who', 'privacy-change', 'messages-private', 'notifications-off'],
-        admin: ['admin-what', 'admin-approve', 'admin-deposits', 'admin-tee-times', 'admin-scores', 'admin-album', 'not-admin'],
+        admin: ['admin-what', 'admin-locked-in', 'admin-approve', 'admin-deposits', 'admin-tee-times', 'admin-scores', 'admin-album', 'not-admin'],
         lost: ['find-things', 'short-links', 'page-trouble', 'contact']
     };
 

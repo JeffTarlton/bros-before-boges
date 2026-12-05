@@ -2874,6 +2874,7 @@ function renderRsvpAdmin() {
         };
         summary.innerHTML = [
             answerPill('in', 'In'),
+            lockedInPillHtml(pill, entries),
             spotsPillHtml(pill, entries),
             answerPill('maybe', 'Probably'),
             answerPill('out', 'Out'),
@@ -2902,13 +2903,22 @@ function renderRsvpAdmin() {
     // The Waitlist filter only exists with a cap on the spots
     const waitBtn = document.querySelector('[data-rsvp-filter="waitlist"]');
     if (waitBtn) waitBtn.hidden = !rsvpSpots();
+    // Locked in needs the trip payments (and a deposit in trip-config); back to Everyone if they're gone
+    const lockedBtn = document.querySelector('[data-rsvp-filter="locked"]');
+    if (lockedBtn) lockedBtn.hidden = !lockedInReady();
+    if (rsvpFilter === 'locked' && !lockedInReady()) {
+        rsvpFilter = 'all';
+        document.querySelectorAll('[data-rsvp-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rsvpFilter === rsvpFilter)));
+    }
     const shown = entries.filter(e => rsvpFilter === 'all' ? true
         : rsvpFilter === 'approve' ? e.needsApproval
         : rsvpFilter === 'noaccount' ? !!(e.player && !e.player.user_id)
         : rsvpFilter === 'waitlist' ? e.waitlisted
+        : rsvpFilter === 'locked' ? isLockedIn(e)
         : e.answer === rsvpFilter);
     if (!shown.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="rsvp-message">Nobody here.</td></tr>';
+        const empty = rsvpFilter === 'locked' ? `Nobody’s locked in yet. ${escHtml(LOCKED_IN_TEXT)}` : 'Nobody here.';
+        tbody.innerHTML = `<tr><td colspan="8" class="rsvp-message">${empty}</td></tr>`;
         return;
     }
 
@@ -3042,6 +3052,9 @@ function exportRsvpCsv() {
     // Each player's latest "I sent it" this trip (deposits_2027.sql), once that's loaded
     const withClaims = payData.claims.state === 'ok';
     if (withClaims) header.push(`Deposit claim (${paymentsYear()})`);
+    // In for sure: In, approved, a spot, deposit in Paid (the Locked in filter)
+    const withLocked = lockedInReady();
+    if (withLocked) header.push('Locked in');
     const claimText = id => {
         const c = id ? latestClaimOf(id) : null;
         if (!c) return '';
@@ -3054,6 +3067,7 @@ function exportRsvpCsv() {
         const p = e.player || {};
         const paid = withPaid ? [e.player && p.id ? paidCentsOf(p.id) / 100 : ''] : [];
         if (withClaims) paid.push(claimText(e.player && p.id));
+        if (withLocked) paid.push(isLockedIn(e) ? 'Yes' : 'No');
         return [
             e.name,
             e.latest ? RSVP_ANSWERS[e.answer] : 'No reply',
@@ -3855,6 +3869,29 @@ function depositPillHtml(pill, entries) {
     const paid = inList.filter(e => paidCentsOf(e.player.id) >= dep).length;
     // (a space after the count: "1/3 Deposit paid" reads as two words)
     return pill(' Deposit paid', `${paid}/${inList.length}`, 'of those in').replace('class="rsvp-pill"', 'class="rsvp-pill rsvp-pill-deposit"');
+}
+
+// "Locked in": in for sure. Said In, approved (not a new sign-up), holds one of the spots (not the
+// waitlist; any In counts with no cap) and has at least the deposit recorded in Paid. A deposit he
+// says he sent doesn't count until it's confirmed under Deposits to confirm. Needs the trip payments
+// read and a deposit amount in trip-config; until then nobody is called locked in.
+const LOCKED_IN_TEXT = 'Locked in means In, approved, holding a spot (not the waitlist), with the deposit recorded in Paid.';
+function lockedInReady() {
+    return !!(supabaseInstance && payData.trip.state === 'ok' && depositCents());
+}
+function isLockedIn(e) {
+    if (!lockedInReady() || e.answer !== 'in' || !e.player || !e.player.id || e.isNew) return false;
+    if (rsvpSpots() && (!e.spot || e.waitlisted)) return false;
+    return paidCentsOf(e.player.id) >= depositCents();
+}
+
+// "7 Locked in (of 20 spots)"
+function lockedInPillHtml(pill, entries) {
+    if (!lockedInReady()) return '';
+    const n = (entries || rsvpEntries()).filter(isLockedIn).length;
+    const spots = rsvpSpots();
+    return pill('Locked in', n, spots ? `of ${spots} spots` : 'deposit paid')
+        .replace('class="rsvp-pill"', `class="rsvp-pill rsvp-pill-locked" title="${escHtml(LOCKED_IN_TEXT)}"`);
 }
 
 // "Shirt sizes 12/18 (of those in: 3 M, 6 L, 3 XL)": of the roster players who said In, how many gave
