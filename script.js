@@ -1906,14 +1906,15 @@ function myLatestRsvp() {
     return id ? rsvpState.latest.find(r => r.player_id === id) || null : null;
 }
 
-// The RSVP-by date (rsvp.lockBy, a day in Arizona): "Lock it in by Nov 30 so we can book rooms." through
-// that day, then just "RSVPs were due Nov 30." null when it isn't set, and once the trip has started.
+// The RSVP-by date (rsvp.lockBy, a day in Arizona): "Lock it in by Mar 1." through that day, then
+// "RSVPs were due Mar 1." null when it isn't set, and once the trip has started. (The rooms are
+// booked, so it no longer says "so we can book rooms".)
 function rsvpDeadline() {
     const by = configDate(RSVP.lockBy);
     if (!by || phase.name !== 'pre') return null;
     const day = monthDay(by);
     const passed = tripClock(nowMs()).date > by;
-    return { passed, text: passed ? `RSVPs were due ${day}.` : `Lock it in by ${day} so we can book rooms.` };
+    return { passed, text: passed ? `RSVPs were due ${day}.` : `Lock it in by ${day}.` };
 }
 
 function renderHeadcount() {

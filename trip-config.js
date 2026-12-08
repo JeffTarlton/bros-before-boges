@@ -83,6 +83,7 @@ window.BBB = {
         // { date: '2026-12-01', text: 'HQ is booked.' } (A date typed any other way shows the entry first, undated.)
         // (An older config's single announcement: { title, body } still shows when this list is empty or missing.)
         updates: [
+            { date: '2026-12-08', text: 'RSVPs are now due Mar 1. If you haven’t answered yet, log in and RSVP on the homepage. Spots still go in the order guys say I’m in, so don’t wait on it.' },
             { date: '2026-12-05', text: 'The deposit deadline is now Jan 31. It’s still $500 a man by Venmo to Westin: log in and pay it from Your checklist on the homepage.' },
             { date: '2026-12-02', text: 'Add your shirt size so we can order trip shirts. Log in, open Golf profile from the menu (or tap Golf profile on Your checklist), pick S to 3XL and tap Save. Only you and the organizers see it.' },
             { date: '2026-12-02', text: 'New this year: a $150 Cup entry fee per man, added to the trip cost (now about $1,777 plus your flight). Every dollar goes into one pot, and the winning team splits it. With a full 20 that’s $3,000: $300 to every man on the winning side.' },
@@ -101,9 +102,9 @@ window.BBB = {
     // Every RSVP belongs to a player account (the same login as The Bookie).
     rsvp: {
         year: 2027,
-        // RSVP-by date, 'YYYY-MM-DD' in Arizona time: "Lock it in by Nov 30 so we can book rooms." on the head count,
-        // the RSVP sheet and the Probably screen, then "RSVPs were due Nov 30." once it's passed. null shows nothing.
-        lockBy: '2026-12-01',
+        // RSVP-by date, 'YYYY-MM-DD' in Arizona time: "Lock it in by Mar 1." on the head count, the RSVP
+        // sheet and the Probably screen, then "RSVPs were due Mar 1." once it's passed. null shows nothing.
+        lockBy: '2027-03-01',
         // How many can come. The head count counts down ("8 of 20 spots left"); once that many
         // confirmed players are In, every later In goes on a waitlist in the order they said In
         // (changing a note or the Sunday answer keeps your place; going Probably/Out and back In
