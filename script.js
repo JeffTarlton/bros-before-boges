@@ -3606,6 +3606,24 @@ function depositConfig() {
     return { label: configText(pay.label) || 'Deposit', cents, due, dueText: due ? '' : configText(pay.due), payTo: configText(pay.payTo) };
 }
 const DEPOSIT = depositConfig();
+
+// Admin → Key dates (trip-dates.js): a deposit or RSVP date changed there arrives after the page has
+// drawn. Take the new deposit date, then redraw what shows either one: the cost card's payment line
+// (in place, so its reveal stays shown), the head count's RSVP-by line, Your checklist and the RSVP
+// form. Whatever hasn't drawn yet reads the new dates when it does.
+window.addEventListener('bbb:dates', () => {
+    const fresh = depositConfig();
+    if (DEPOSIT && fresh) Object.assign(DEPOSIT, { due: fresh.due, dueText: fresh.dueText });
+    const tip = document.querySelector('.cost-card .fact-tip');
+    const redraw = [];
+    if (tip) redraw.push(function costTip() { tip.outerHTML = paymentTipHTML(TRIP.cost || {}); });
+    if (roster.loaded) redraw.push(renderHeadcount);
+    if (personalReady) redraw.push(renderChecklist, renderCostPayAction);
+    if (window.__homeInit) redraw.push(setRsvpFormLede);
+    redraw.forEach(fn => {
+        try { fn(); } catch (err) { console.error(`${fn.name} failed:`, err); }
+    });
+});
 // state: 'idle' | 'loading' | 'ready' | 'missing' (PGRST202: deposits_2027.sql not run) | 'failed'
 const myDeposit = { playerId: null, state: 'idle', data: null, seq: 0, loadedAt: 0, busy: '', error: '', warned: '', lastClaimStatus: null };
 const DEPOSIT_MARKER = 'bbb-deposit-opened';

@@ -909,6 +909,7 @@
                 <li><strong>RSVPs</strong>: every answer and note, who’s locked in, approvals, deposits to confirm, payments, the invite link and a CSV.</li>
                 <li><strong>Draft</strong> and <strong>Matchups</strong>: the teams, and each round’s matches with their group and tee time.</li>
                 <li><strong>Cup total</strong> and <strong>Scores</strong>: the official Cup points and each player’s scores.</li>
+                <li><strong>Dates</strong>: when RSVPs and the deposit are due.</li>
                 <li><strong>New sign-ups</strong>, <strong>Photos</strong>, <strong>Tee times</strong> and <strong>Announce</strong>.</li>
                 </ul>`
         },
@@ -922,6 +923,12 @@
                 <li>and has the {deposit} deposit recorded in <strong>Paid</strong>.</li>
                 </ul>
                 <p>The <strong>Locked in</strong> count at the top says how many. A deposit someone says he sent doesn’t count until you confirm it under <strong>Deposits to confirm</strong>. The CSV has a Locked in column too.</p>`
+        },
+        {
+            id: 'admin-dates', s: 'admin', k: 'key dates deadline rsvp due date deposit due change move extend',
+            q: 'How do I change when RSVPs or the deposit are due?',
+            a: `<p>On the <strong>Dates</strong> tab, pick the new day and tap <span class="ui">Save</span>. Every page shows it right away: the homepage, Your checklist, help and the RSVP list. Right now RSVPs are due <strong>{rsvpBy}</strong> and the deposit is due <strong>{depositDue}</strong>.</p>
+                <p>Saving doesn’t notify anyone. Tap <span class="ui">Tell everyone</span> under the date to fill in an announcement, check it, then press <span class="ui">Send to everyone</span>.</p>`
         },
         {
             id: 'admin-approve', s: 'admin', k: 'approve new player sign-up confirm claimed name check login',
@@ -974,7 +981,7 @@
         messages: ['messages-how', 'messages-unsend', 'messages-limits', 'messages-locked', 'messages-private', 'notifications-on'],
         rules: ['handicap-strokes', 'house-rules', 'gimme', 'formats', 'win-cup', 'pot', 'teams'],
         privacy: ['privacy-who', 'privacy-change', 'messages-private', 'notifications-off'],
-        admin: ['admin-what', 'admin-locked-in', 'admin-approve', 'admin-deposits', 'admin-tee-times', 'admin-scores', 'admin-album', 'not-admin'],
+        admin: ['admin-what', 'admin-locked-in', 'admin-dates', 'admin-approve', 'admin-deposits', 'admin-tee-times', 'admin-scores', 'admin-album', 'not-admin'],
         lost: ['find-things', 'short-links', 'page-trouble', 'contact']
     };
 
@@ -1026,9 +1033,15 @@
         return `${n - whole === 0.5 ? `${whole || ''}½` : n} points`;
     }
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // The dates organizers change in Admin → Key dates (trip-dates.js) are marked, so a change that
+    // arrives after the answers are drawn can update them in place (the 'bbb:dates' listener below)
+    const LIVE_FACTS = ['rsvpBy', 'depositDue'];
     function fill(html) {
         const f = facts();
-        return String(html).replace(/\{(\w+)\}/g, (all, key) => (key in f ? esc(f[key]) : all));
+        return String(html).replace(/\{(\w+)\}/g, (all, key) => {
+            if (!(key in f)) return all;
+            return LIVE_FACTS.includes(key) ? `<span data-bbb-fact="${key}">${esc(f[key])}</span>` : esc(f[key]);
+        });
     }
 
     // ---- which page is this? ---------------------------------------------------------------------
@@ -1098,6 +1111,15 @@
         return hits.sort((x, y) => (y.strong - x.strong) || y.score - x.score || x.i - y.i);
     }
     const search = query => searchHits(query).map(h => h.t);
+
+    // A date changed in Admin → Key dates: the answers on the page say the new one, and search finds it
+    window.addEventListener('bbb:dates', () => {
+        index = null;
+        const f = facts();
+        document.querySelectorAll('[data-bbb-fact]').forEach(el => {
+            if (el.dataset.bbbFact in f) el.textContent = f[el.dataset.bbbFact];
+        });
+    });
 
     // ---- building blocks -------------------------------------------------------------------------
     function node(tag, cls, text) {

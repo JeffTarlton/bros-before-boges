@@ -72,6 +72,8 @@ window.BBB = {
             // Admin → RSVPs. Changing who collects it: change payTo here AND the two names in that year's
             // deposits SQL (section 5 and the check), then run it. amount is shown exactly (203.13 is $203.13);
             // due is 'YYYY-MM-DD' or text. null: "Don't send money yet. Payment details come with the final breakdown."
+            // Once dates_2027.sql has run, Admin → Dates sets due (trip-dates.js), and a date saved there
+            // wins over this one: change it in Admin, not here.
             payment: { label: 'Deposit', amount: 500, due: '2027-01-31', how: 'Venmo', payTo: 'Westin Tucker' }
         },
         intro: [
@@ -104,6 +106,8 @@ window.BBB = {
         year: 2027,
         // RSVP-by date, 'YYYY-MM-DD' in Arizona time: "Lock it in by Mar 1." on the head count, the RSVP
         // sheet and the Probably screen, then "RSVPs were due Mar 1." once it's passed. null shows nothing.
+        // Once dates_2027.sql has run, Admin → Dates sets it (trip-dates.js), and a date saved there wins
+        // over this one: change it in Admin, not here.
         lockBy: '2027-03-01',
         // How many can come. The head count counts down ("8 of 20 spots left"); once that many
         // confirmed players are In, every later In goes on a waitlist in the order they said In

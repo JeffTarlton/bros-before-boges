@@ -1334,6 +1334,12 @@
             .tee-actions .admin-btn { flex: 1 1 auto; }
         }
 
+        /* Key dates tab (dates_2027.sql): one card per date, built like the tee time cards */
+        .date-card .tee-fields { grid-template-columns: minmax(160px, 210px); }
+        .date-card input[type="date"] { color-scheme: dark; }
+        .date-card .tee-status b { color: #fff; }
+        .date-card .date-past { color: #fbbf24; }
+
         /* Announcements tab (push_2027.sql): one form, then what's been sent */
         #announce-summary { margin: 0 0 14px; }
         #announce-summary:empty { display: none; }
@@ -1593,6 +1599,7 @@
                 <button type="button" class="sidebar-item" data-tab="potential">New sign-ups</button>
                 <button type="button" class="sidebar-item" data-tab="photos"><span class="tab-full">Photo album</span><span class="tab-short">Photos</span></button>
                 <button type="button" class="sidebar-item" data-tab="tee-times"><span class="tab-full">Tee times</span><span class="tab-short">Tee times</span></button>
+                <button type="button" class="sidebar-item" data-tab="dates"><span class="tab-full">Key dates</span><span class="tab-short">Dates</span></button>
                 <button type="button" class="sidebar-item" data-tab="announcements"><span class="tab-full">Announcements</span><span class="tab-short">Announce</span></button>
             </nav>
 
@@ -1813,6 +1820,15 @@
                     <div class="setup-note" id="tee-note" hidden></div>
                     <div class="tee-list" id="tee-list"></div>
                     <a class="album-preview" href="index.html#schedule" target="_blank" rel="noopener">See the homepage schedule <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
+                </div>
+
+                <!-- Key dates: RSVPs due and deposit due, for every page in place of trip-config.js's (dates_2027.sql, trip-dates.js) -->
+                <div id="tab-dates" class="tab-content" style="display: none;">
+                    <h2>Key dates</h2>
+                    <p class="tab-lede">The deadlines the site counts down to. Change one here and every page shows the new date right away: the homepage, Your checklist, help and the RSVP list. Saving doesn’t notify anyone on its own. After you save, <b>Tell everyone</b> fills in an announcement for you to check and send.</p>
+                    <div class="setup-note" id="dates-note" hidden></div>
+                    <div class="tee-list" id="dates-list"></div>
+                    <a class="album-preview" href="index.html#attendees" target="_blank" rel="noopener">See the homepage head count <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
                 </div>
 
                 <!-- Announcements: a phone notification to everyone who turned them on (push_2027.sql) -->
@@ -2085,12 +2101,13 @@
 
     <!-- Supabase JS Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <script src="trip-config.js?v=2027.23"></script>
+    <script src="trip-config.js?v=2027.24"></script>
+    <script src="trip-dates.js?v=2027.1"></script>
     <script src="push.js?v=2027.19"></script>
     <script src="bell.js?v=2027.2"></script>
-    <script src="help.js?v=2027.6"></script>
+    <script src="help.js?v=2027.7"></script>
     <script src="scoring.js?v=2027.12"></script>
-    <script src="admin.js?v=2027.28"></script>
+    <script src="admin.js?v=2027.29"></script>
 </body>
 
 </html>

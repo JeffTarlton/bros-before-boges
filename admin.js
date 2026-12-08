@@ -96,7 +96,7 @@ let rsvpLoading = false; // an RSVP load is running (it draws the table itself w
 let rsvpLoaded = false;  // the RSVPs tab has loaded at least once
 
 // Each sidebar section has an address (admin#rsvps), so a refresh or a bookmark opens it again
-const TAB_NAMES = ['roster', 'rsvps', 'drafting', 'matchups', 'scores', 'score-entry', 'potential', 'photos', 'tee-times', 'announcements'];
+const TAB_NAMES = ['roster', 'rsvps', 'drafting', 'matchups', 'scores', 'score-entry', 'potential', 'photos', 'tee-times', 'dates', 'announcements'];
 
 // Links that go out to the guys (texts and emails), so always the live site, never this page's host
 const SITE_URL = 'https://www.bros-before-boges.com';
@@ -422,6 +422,27 @@ function setupEventListeners() {
         if (card) setTeeError(card.dataset.tee, '');
     });
 
+    // Key dates tab: each date's card has its own Save, then Tell everyone
+    const datesList = document.getElementById('dates-list');
+    datesList?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const card = e.target.closest('[data-date]');
+        if (card) saveKeyDate(card.dataset.date, card.querySelector('.date-input').value);
+    });
+    datesList?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-date-announce]');
+        if (btn) announceKeyDate(btn.dataset.dateAnnounce);
+    });
+    datesList?.addEventListener('input', (e) => {
+        const card = e.target.closest('[data-date]');
+        if (card) setDateError(card.dataset.date, '');
+    });
+    // A date saved here (or one that arrived after this page drew): the RSVP list's date and the cards
+    window.addEventListener('bbb:dates', () => {
+        if (rsvpLoaded && !rsvpLoading) renderRsvpAdmin();
+        renderKeyDates();
+    });
+
     // Add Player Button
     if (elements.addPlayerBtn) {
         elements.addPlayerBtn.addEventListener('click', () => {
@@ -678,6 +699,7 @@ function openTab(tab, { fromHash = false } = {}) {
     if (tab === 'rsvps') loadRsvpAdmin();
     if (tab === 'photos') loadAlbum();
     if (tab === 'tee-times') loadTeeTimes();
+    if (tab === 'dates') loadKeyDates();
     if (tab === 'announcements') loadAnnouncements();
 }
 
@@ -4627,6 +4649,182 @@ async function saveTeeTime(key, rawTime, rawNote) {
     teeState.times = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
     renderTeeTimes();
     window.showToast(time ? `Tee time saved: ${teeClock(time)}.` : 'Tee time cleared.', 'success');
+}
+
+// ---- Key dates (dates_2027.sql, trip-dates.js) ----
+// The deadlines every page reads in place of trip-config.js's: trip-dates.js puts the saved ones into
+// window.BBB on each page, and BBBDates.take() does it here right after a save. trip-config.js's date
+// stands for any not saved. state: 'idle' | 'loading' | 'ok' | 'missing' (the script hasn't run) | 'error'
+const dateState = { state: 'idle', saved: {}, busy: null, justSaved: null };
+
+// 'YYYY-MM-DD' -> "Mar 1" (the way the homepage says it)
+function monthDayOf(ymd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+    if (!m) return '';
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return '';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+// What each date does, in the words the site uses. DATE_FIELDS keys match trip-dates.js's FIELDS.
+function dateFields() {
+    const dep = depositCents();
+    const amount = dep ? money(dep) : 'the deposit';
+    const payee = payeeName();
+    const first = payee.split(' ')[0];
+    return [
+        {
+            key: 'rsvp_by', label: 'RSVPs due',
+            does: d => `The head count, the RSVP form and Your checklist say “Lock it in by ${d}.” Once it passes they say “RSVPs were due ${d}.” Guys can still RSVP after it, and spots still go in the order they say I’m in.`,
+            announce: d => ({ title: `RSVPs are now due ${d}`, body: 'If you haven’t answered yet, log in and RSVP on the homepage. Spots go in the order guys say I’m in.', url: '/#attendees' })
+        },
+        {
+            key: 'deposit_due', label: 'Deposit due', off: !dep,
+            does: d => `The trip cost and Your checklist say “Deposit ${amount} due ${d}.” Once it passes, anyone who hasn’t paid sees it in red: “was due ${d}”.`,
+            announce: d => ({ title: `The deposit is now due ${d}`, body: `Still ${amount} a man by Venmo to ${first}. Pay it from Your checklist on the homepage.`, url: '/#checklist' })
+        }
+    ].filter(f => !f.off);
+}
+
+// The date a page shows now: the saved one, else trip-config.js's
+function keyDateNow(key) {
+    const D = window.BBBDates;
+    return (D && D.current()[key]) || dateState.saved[key] || '';
+}
+
+async function loadKeyDates() {
+    if (!supabaseInstance || dateState.busy) return;
+    dateState.state = 'loading';
+    renderKeyDates();
+    const { data, error } = await supabaseInstance.rpc('trip_dates', { p_trip_year: albumYear() });
+    if (error) {
+        dateState.state = isMissingFunction(error) ? 'missing' : 'error';
+        if (dateState.state === 'error') console.error('Key dates load failed:', error);
+    } else {
+        dateState.state = 'ok';
+        dateState.saved = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+        // The rest of this page (the RSVP list's date) follows what's saved, too
+        if (window.BBBDates) window.BBBDates.take(dateState.saved);
+    }
+    renderKeyDates();
+}
+
+function setDateError(key, text) {
+    const card = document.querySelector(`#dates-list [data-date="${CSS.escape(key)}"]`);
+    const el = card && card.querySelector('.sheet-error');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = !text;
+    const input = card.querySelector('.date-input');
+    if (text) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+}
+
+function renderKeyDates() {
+    const list = document.getElementById('dates-list');
+    const note = document.getElementById('dates-note');
+    if (!list || !note) return;
+    const ready = dateState.state === 'ok';
+    note.className = `setup-note${dateState.state === 'error' ? ' is-error' : ''}`;
+    if (dateState.state === 'missing') {
+        note.textContent = 'Key dates aren’t set up yet: run dates_2027.sql in the Supabase SQL Editor, then come back here. Until then the site uses the dates below.';
+    } else if (dateState.state === 'error') {
+        note.innerHTML = '<span>Couldn’t load the key dates.</span><button type="button" class="admin-btn secondary" id="dates-retry">Retry</button>';
+        document.getElementById('dates-retry').addEventListener('click', loadKeyDates);
+    } else if (dateState.state === 'loading') {
+        note.textContent = 'Loading…';
+    } else {
+        note.textContent = '';
+    }
+    note.hidden = !note.textContent;
+
+    // Keep what's being typed if a redraw comes along mid-edit
+    const typed = {};
+    list.querySelectorAll('[data-date]').forEach(card => {
+        const input = card.querySelector('.date-input');
+        if (input && input.dataset.shown !== input.value) typed[card.dataset.date] = input.value;
+    });
+    const today = tripToday();
+    list.innerHTML = dateFields().map(f => {
+        const now = keyDateNow(f.key);
+        const day = monthDayOf(now);
+        const busy = dateState.busy === f.key;
+        const off = !ready || !!dateState.busy;
+        const id = `date-${f.key}`;
+        const value = f.key in typed ? typed[f.key] : now;
+        const past = !!now && today > now;
+        const status = !day ? 'Not set: the site doesn’t show this date.'
+            : `${ready && dateState.saved[f.key] ? 'Saved' : 'Now'}: <b>${escHtml(fmtDay(now))}</b>${past ? ' <span class="date-past">(passed)</span>' : ''}.`;
+        const justSaved = dateState.justSaved === f.key && ready && day;
+        return `
+        <form class="tee-card date-card${day ? ' is-set' : ''}" data-date="${escHtml(f.key)}" method="post" novalidate>
+            <h3>${escHtml(f.label)}<small>${escHtml(f.does(day || '…'))}</small></h3>
+            <div class="tee-fields">
+                <div>
+                    <label class="login-label" for="${id}-day">Date<span class="sr-only"> ${escHtml(f.label)}</span></label>
+                    <input type="date" id="${id}-day" class="admin-input date-input" value="${escHtml(value)}" data-shown="${escHtml(now)}"${off ? ' disabled' : ''} aria-describedby="${id}-error ${id}-status">
+                </div>
+            </div>
+            <p class="sheet-error" id="${id}-error" role="alert" hidden></p>
+            <div class="tee-actions">
+                <button type="submit" class="admin-btn"${off ? ' disabled' : ''}>${busy ? 'Saving…' : 'Save'}</button>
+                <button type="button" class="admin-btn secondary" data-date-announce="${escHtml(f.key)}"${justSaved ? '' : ' hidden'}>Tell everyone</button>
+            </div>
+            <p class="tee-status" id="${id}-status" role="status">${status}</p>
+        </form>`;
+    }).join('');
+}
+
+async function saveKeyDate(key, raw) {
+    if (!supabaseInstance || dateState.state !== 'ok' || dateState.busy) return;
+    const day = String(raw || '').trim();
+    if (!day) return setDateError(key, 'Pick the day first.');
+    if (!monthDayOf(day)) return setDateError(key, 'Pick the day from the date box.');
+    const start = window.BBB && window.BBB.trip && window.BBB.trip.dates && window.BBB.trip.dates.start;
+    if (start && day >= start) return setDateError(key, `That’s on or after the trip starts (${fmtDay(start)}). Pick an earlier day.`);
+    if (day === keyDateNow(key) && dateState.saved[key]) return setDateError(key, `It’s already ${fmtDay(day)}.`);
+    setDateError(key, '');
+    dateState.busy = key;
+    dateState.justSaved = null;
+    renderKeyDates();
+    const { data, error } = await supabaseInstance.rpc('admin_set_trip_date', { p_trip_year: albumYear(), p_key: key, p_day: day });
+    dateState.busy = null;
+    if (error) {
+        if (isMissingFunction(error)) dateState.state = 'missing';
+        renderKeyDates();
+        if (dateState.state === 'ok') setDateError(key, `Couldn’t save: ${plainError(error)}`);
+        return;
+    }
+    dateState.saved = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    dateState.justSaved = key;
+    // This page's own copy: the RSVP list's date pill (via the 'bbb:dates' event, which redraws the cards)
+    if (window.BBBDates) window.BBBDates.take(dateState.saved);
+    renderKeyDates();
+    const f = dateFields().find(x => x.key === key);
+    window.showToast(`${escHtml(f ? f.label : 'Date')}: ${escHtml(fmtDay(day))}. Every page shows it now.`, 'success');
+    const btn = document.querySelector(`#dates-list [data-date-announce="${CSS.escape(key)}"]`);
+    if (btn) btn.focus();
+}
+
+// Tell everyone: open Announce with a ready-made title and message for this date, to check and send
+function announceKeyDate(key) {
+    const f = dateFields().find(x => x.key === key);
+    const day = monthDayOf(keyDateNow(key));
+    if (!f || !day) return;
+    const text = f.announce(day);
+    openTab('announcements');
+    const set = (id, value) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    set('announce-title', text.title);
+    set('announce-body', text.body);
+    set('announce-url', text.url);
+    const title = document.getElementById('announce-title');
+    if (title) title.focus();
+    window.showToast('Announcement filled in. Check it, then press Send to everyone.', 'success');
 }
 
 // ---- Announcements (push_2027.sql) ----
